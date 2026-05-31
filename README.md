@@ -118,3 +118,8 @@ Instalar modelo
     sudo apt install mysql-client
     sudo apt install postgresql-client
     dbmate -d migrations -e DATABASE_URL up
+
+
+Documento:
+
+    $ wget -O articulo.pdf "https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=11368881"
