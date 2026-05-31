@@ -23,7 +23,7 @@ Este es un proyecto base que integra un backend en **Flask** con un frontend en 
 ### En Linux:
 
     $ python3 -m venv venv
-    $ source venv\bin\activate
+    $ source venv/bin/activate
     $ pip install -r requirements.txt
 
 ### .env
