@@ -16,3 +16,5 @@ ollama==0.4.8
 
 # Dependencias necesarias que se resuelven automáticamente
 # No especificar unstructured por ahora para evitar conflictos
+
+SQLAlchemy>=2.0.0
