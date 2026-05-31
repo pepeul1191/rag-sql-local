@@ -1,4 +1,3 @@
-# ai/database.py
 """Módulo para manejar la base de datos vectorial"""
 import sqlite3
 import sqlite_vec
@@ -9,9 +8,8 @@ import threading
 from pathlib import Path
 from langchain_ollama import OllamaEmbeddings
 from langchain_core.documents import Document
-from ai.config import (
-  TABLE_NAME, DB_PATH, EMBEDDING_MODEL, DEFAULT_K
-)
+from .config import DB_PATH, TABLE_NAME, EMBEDDING_MODEL
+
 class VectorDatabase:
   """Base de datos vectorial thread-safe usando SQLite"""
 
@@ -89,6 +87,8 @@ class VectorDatabase:
 
   def search(self, query, k=None):
     """Buscar chunks similares a la query"""
+    from .config import DEFAULT_K
+    
     if k is None:
       k = DEFAULT_K
       
