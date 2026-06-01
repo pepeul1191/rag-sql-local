@@ -146,6 +146,8 @@ def main():
     try:
       # Generar y ejecutar SQL
       result = chain.ask(question)
+
+      #print(result)
       
       # Mostrar resultados
       print_results(result)

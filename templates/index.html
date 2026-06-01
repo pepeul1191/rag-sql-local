@@ -2,20 +2,52 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hola Mundo Flask</title>
-  <!-- Bootstrap 5 CDN -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+  <title>Text to SQL</title>
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  >
 </head>
 <body>
-  <div class="container mt-5">
-    <div class="alert alert-primary">
-      <h1>Hola Mundo 👋</h1>
-      <p>Esta página fue renderizada con Flask y Jinja2.</p>
+
+  <div class="container mt-4">
+    <h1>Text to SQL</h1>
+
+    <div class="mb-3">
+      <input
+        type="text"
+        id="question"
+        class="form-control"
+        placeholder="Pregunta"
+      >
     </div>
+
+    <button
+      class="btn btn-primary"
+      onclick="sendQuestion()"
+    >
+      Consultar
+    </button>
+
+    <hr>
+
+    <div id="result"></div>
+
+    <div class="mt-3 d-flex gap-2 align-items-center">
+      <label class="form-label m-0">Registros por página:</label>
+      <select id="pageSize" class="form-select" style="width: 120px" onchange="changePageSize()">
+        <option value="5">5</option>
+        <option value="10" selected>10</option>
+        <option value="25">25</option>
+        <option value="50">50</option>
+      </select>
+    </div>
+
+    <div id="tableContainer" class="mt-3"></div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js">
-  </script>
+  <script src="/js/app.js"></script>
+
 </body>
 </html>

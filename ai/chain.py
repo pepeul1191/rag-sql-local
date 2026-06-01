@@ -81,7 +81,6 @@ class RAGChain:
     
     # Ejecutar si es válido y auto_execute está activado
     if is_valid and self.auto_execute:
-      print('1 +++++++++++++++++++++++++++++++++')
       execution_result = self.sql_executor.execute_query(sql_query)
       result["executed"] = True
       result["execution"] = execution_result
