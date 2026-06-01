@@ -1,23 +1,34 @@
-# main/views.py
 import logging
 from flask import render_template, request, jsonify
+import json
+from datetime import datetime
 
 from ai.chain import RAGChain
 from ai.database import VectorDatabase
 from ai.retriever import DocumentRetriever
 from scripts.demo_sql_executor import print_results
 from .application import APP
-from ai.config import (
-  SQL_SCHEMA_PATH, DB_PATH, MODEL_NAME, CHUNK_SIZE,
-  CHUNK_OVERLAP, SEPARATORS, DEFAULT_K
-)
+from ai.config import DEFAULT_K
+
 
 @APP.route("/")
 def home():
   return render_template("index.html")
 
+
+def write_log(entry: dict):
+  """Escribe logs en formato JSONL de forma segura"""
+  try:
+    with open("logs_sql.jsonl", "a", encoding="utf-8") as f:
+      f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+  except Exception as log_error:
+    logging.error(f"Error escribiendo log: {log_error}")
+
+
 @APP.route("/to-sql", methods=["POST"])
 def to_sql():
+  result = None
+
   try:
     question = request.form.get("question", "").strip()
 
@@ -26,7 +37,7 @@ def to_sql():
         "status": "error",
         "message": "question es requerido"
       }), 400
-    
+
     # Inicializar base de datos vectorial
     db = VectorDatabase()
     info = db.get_info()
@@ -36,28 +47,46 @@ def to_sql():
     print("\n🔧 Inicializando...")
     retriever = DocumentRetriever(db, k=DEFAULT_K)
     chain = RAGChain(retriever, auto_execute=True)
-    
+
     # Generar y ejecutar SQL
     result = chain.ask(question)
-          
+
     db.close()
 
-    if result['executed'] and result['execution']['success']:
-      exec_result = result['execution']
-      
-      print(f"\n📊 Ejecución exitosa: {exec_result['row_count']} filas")
+    # Validación de ejecución
+    if result.get("executed") and result.get("execution", {}).get("success"):
+      exec_result = result["execution"]
+      print(f"\n📊 Ejecución exitosa: {exec_result.get('row_count', 0)} filas")
 
-    elif result['executed'] and not result['execution']['success']:
-      print(f"\n❌ Error de ejecución: {result['execution']['error']}")
+    elif result.get("executed") and not result.get("execution", {}).get("success"):
+      error_msg = result["execution"].get("error", "Error desconocido")
+
+      print(f"\n❌ Error de ejecución: {error_msg}")
+
+      write_log({
+        "status": "failed",
+        "timestamp": datetime.utcnow().isoformat(),
+        "natural_language": result.get("natural_language"),
+        "generated_sql": result.get("generated_sql"),
+        "error": error_msg
+      })
 
       return jsonify({
         "status": "error",
         "data": result,
-        "message": result['execution']['error'],
-        "error": result['execution']['error']
+        "message": error_msg,
+        "error": error_msg
       }), 400
 
     else:
+      write_log({
+        "status": "failed",
+        "timestamp": datetime.utcnow().isoformat(),
+        "natural_language": result.get("natural_language") if result else None,
+        "generated_sql": result.get("generated_sql") if result else None,
+        "error": "execution_failed"
+      })
+
       return jsonify({
         "status": "error",
         "data": result,
@@ -65,18 +94,33 @@ def to_sql():
         "error": "execution_failed"
       }), 400
 
-    response = {
+    # LOG éxito
+    write_log({
+      "status": "success",
+      "timestamp": datetime.utcnow().isoformat(),
+      "natural_language": result.get("natural_language"),
+      "generated_sql": result.get("generated_sql"),
+      "row_count": result.get("execution", {}).get("row_count")
+    })
+
+    return jsonify({
       "status": "success",
       "data": result,
       "message": "ok",
       "error": None
-    }
-
-    return jsonify(response)
+    })
 
   except Exception as e:
     logging.error(f"Error: {e}")
     print(f"\n❌ Error: {e}")
+
+    write_log({
+      "status": "error",
+      "timestamp": datetime.utcnow().isoformat(),
+      "natural_language": result.get("natural_language") if result else None,
+      "generated_sql": result.get("generated_sql") if result else None,
+      "error": str(e)
+    })
 
     return jsonify({
       "status": "error",
